@@ -9,7 +9,7 @@ from .schemas import ChatRequest, ResumeRequest
 from .service import create, load, lock_for, stream
 from packages.finance.metrics import profitability
 
-app = FastAPI(title="Margen AI", version="0.1.0")
+app = FastAPI(title="MarginMind", version="0.1.0")
 
 class NewSession(BaseModel):
     mode: Literal["demo","live"] = "demo"

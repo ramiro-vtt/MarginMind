@@ -36,6 +36,23 @@ def test_context_cannot_change_mid_session():
     sid=new()
     assert client.post(f"/api/sessions/{sid}/chat",json={"prompt":"informe","context_mode":"drop"}).status_code==409
 
+def test_failed_chat_is_not_restored(monkeypatch):
+    from apps.api import service
+
+    base = f"/api/sessions/{new()}"
+    events(client.post(base + "/chat", json={"prompt": "Informe de rentabilidad"}))
+    history = client.get(base).json()["messages"]
+    assert [message["role"] for message in history] == ["user", "assistant"]
+
+    async def failed_turn(*args):
+        yield {"type": "text", "text": "Respuesta parcial"}
+        raise RuntimeError("Fallo simulado")
+
+    monkeypatch.setattr(service, "demo_turn", failed_turn)
+    result = events(client.post(base + "/chat", json={"prompt": "¿Qué productos tienen menor margen?"}))
+    assert result[-1]["type"] == "error"
+    assert client.get(base).json()["messages"] == history
+
 def test_live_transport_with_scripted_sdk(monkeypatch):
     from apps.api import main, service
     from apps.api.agent import make_agent

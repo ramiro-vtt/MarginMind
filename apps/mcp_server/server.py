@@ -1,7 +1,7 @@
 """Proceso separado MCP: otra superficie de herramientas, sin base de datos."""
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
-mcp = FastMCP("commercial-policy")
+mcp = MCPServer("commercial-policy")
 
 @mcp.tool()
 def get_commercial_policy() -> dict:

@@ -13,7 +13,29 @@ function draw(r) {
 function bubble(text, role) { const n = element("div", text, "bubble " + role); $("chat").append(n); $("chat").scrollTop = $("chat").scrollHeight; return n }
 function narrative(n) { return [n.summary, ...(n.findings || []).map(x => "• " + x), ...(n.recommendations || []).map(x => "→ " + x), ...(n.limitations || []).map(x => "Nota: " + x)].join("\n") }
 function state(s) { if (!s) return; draw(s.last_report); approvedReport = s.approved_report; $("download").hidden = !approvedReport; let sc = s.last_scenario; $("scenario").hidden = !sc; if (sc) $("scenario").textContent = "Escenario " + sc.month + " / " + sc.category + " · " + sc.discount_pct + "% de descuento: beneficio " + money(sc.before.profit_cents) + " → " + money(sc.after.profit_cents) + ". Variación " + money(sc.delta_profit_cents) + ". " + sc.assumption }
-function applySession(s) { sessionMode = s.mode; contextMode = s.context_mode; $("mode").value = sessionMode; $("context").value = contextMode; $("mode-label").textContent = sessionMode === "live" ? "Gemini · Strands" : "Demo sin IA"; $("session-label").textContent = "Sesión " + sid.slice(0, 8); $("chat").replaceChildren(); if (!s.messages.length) bubble("¿Qué querés analizar hoy?", "bot"); s.messages.forEach(m => bubble(m.role === "user" ? m.content : narrative(m.content), m.role === "user" ? "user" : "bot")); state(s.state); if (s.pending.length) showApproval(s.pending[0]); else $("approval").hidden = true }
+function applySession(s) {
+    sessionMode = s.mode;
+    contextMode = s.context_mode;
+    $("mode").value = sessionMode;
+    $("context").value = contextMode;
+    $("mode-label").textContent = sessionMode === "live" ? "Gemini · Strands" : "Demo sin IA";
+    $("session-label").textContent = "Sesión " + sid.slice(0, 8);
+    $("chat").replaceChildren();
+
+    // Older sessions could end with unanswered messages after a failed request.
+    const messages = s.pending.length
+        ? s.messages
+        : s.messages.slice(0, s.messages.findLastIndex(m => m.role === "assistant") + 1);
+    if (!messages.length) bubble("¿Qué querés analizar hoy?", "bot");
+    messages.forEach(m => {
+        if (m.role === "user") bubble(m.content, "user");
+        else bubble(narrative(m.content), "bot");
+    });
+
+    state(s.state);
+    if (s.pending.length) showApproval(s.pending[0]);
+    else $("approval").hidden = true;
+}
 async function newSession() { if (busy) return; try { const s = await (await api("/api/sessions", { mode: $("mode").value, context_mode: $("context").value })).json(); sid = s.id; localStorage.setItem("margenSession", sid); draw(await (await api("/api/overview")).json()); $("events").replaceChildren(element("li", "Esperando una consulta.")); count = 0; $("event-count").textContent = "0 eventos"; applySession(s) } catch (e) { bubble(e.message, "error") } }
 function showApproval(item) { const a = $("approval"); a.hidden = false; a.replaceChildren(element("strong", "Se requiere aprobación humana"), element("p", JSON.stringify(item.reason))); for (const [label, yes] of [["Aprobar", true], ["Rechazar", false]]) { const b = element("button", label, yes ? "primary" : "secondary"); b.onclick = () => run("resume", { interrupt_id: item.id, approved: yes }); a.append(b) } }
 function setBusy(v) { busy = v; $("send").disabled = v; $("reset").disabled = v; $("mode").disabled = v; $("context").disabled = v; document.querySelectorAll(".suggestions button,#approval button").forEach(b => b.disabled = v) }
@@ -21,5 +43,5 @@ async function run(endpoint, body) { if (busy || !sid) return; setBusy(true); if
 $("composer").onsubmit = e => { e.preventDefault(); const p = $("prompt").value.trim(); if (p) { $("prompt").value = ""; run("chat", { prompt: p }) } };
 document.querySelectorAll("[data-q]").forEach(b => b.onclick = () => run("chat", { prompt: b.dataset.q }));
 $("reset").onclick = newSession; $("mode").onchange = newSession; $("context").onchange = newSession;
-$("download").onclick = () => { if (!approvedReport) return; const href = URL.createObjectURL(new Blob([JSON.stringify(approvedReport, null, 2)], { type: "application/json" })); const a = element("a"); a.href = href; a.download = "margen-report.json"; a.click(); URL.revokeObjectURL(href) };
+$("download").onclick = () => { if (!approvedReport) return; const href = URL.createObjectURL(new Blob([JSON.stringify(approvedReport, null, 2)], { type: "application/json" })); const a = element("a"); a.href = href; a.download = "MarginMind-informe.json"; a.click(); URL.revokeObjectURL(href) };
 (async () => { try { const cfg = await (await api("/api/config")).json(); $("mode").querySelector('[value=live]').disabled = !cfg.live; draw(await (await api("/api/overview")).json()); sid = localStorage.getItem("margenSession"); if (sid) { try { applySession(await (await api("/api/sessions/" + sid)).json()); return } catch { } } await newSession() } catch (e) { bubble(e.message, "error") } })();

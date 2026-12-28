@@ -68,10 +68,8 @@ async def live_turn(sid, meta, prompt):
 
 async def stream(sid, meta, lock, prompt=None, approved=None, interrupt_id=None):
     try:
-        if prompt is not None:
-            meta["messages"].append({"role":"user","content":prompt})
-        else:
-            meta["messages"].append({"role":"user","content":"Aprobado" if approved else "Rechazado"})
+        content = prompt if prompt is not None else ("Aprobado" if approved else "Rechazado")
+        user_message = {"role":"user","content":content}
         if meta["mode"] == "demo":
             iterator = demo_turn(meta, prompt, approved)
         else:
@@ -79,6 +77,8 @@ async def stream(sid, meta, lock, prompt=None, approved=None, interrupt_id=None)
                 {"interruptResponse":{"interruptId":interrupt_id,"response":approved}}]
             iterator = live_turn(sid, meta, value)
         async for event in iterator:
+            if event["type"] in ("done", "interrupt"):
+                meta["messages"].append(user_message)
             if event["type"] == "done":
                 meta["messages"].append({"role":"assistant","content":event["narrative"]})
             save(sid, meta)

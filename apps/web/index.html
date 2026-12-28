@@ -1,25 +1,98 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Margen AI | Profitability Intelligence</title><link rel="stylesheet" href="/style.css"></head>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MarginMind · Rentabilidad comercial</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
 <body>
-<aside class="sidebar">
-  <div class="brand"><div class="mark">M</div><div>margen<span>ai</span><small>Profitability intelligence</small></div></div>
-  <div class="navlabel">WORKSPACE</div>
-  <a href="#dashboard" class="nav active">◈ &nbsp; Rentabilidad</a><a href="#assistant" class="nav">✳ &nbsp; Asistente IA</a><a href="#activity" class="nav">☷ &nbsp; Actividad</a>
-  <div class="sidebar-bottom"><div class="navlabel">CONFIGURACIÓN</div><label>Motor<select id="mode"><option value="demo">Demo · sin IA</option><option value="live">Gemini · Strands</option></select></label><label>Contexto<select id="context"><option>auto</option><option>drop</option><option>summarize</option></select></label><button id="reset" class="secondary">＋ Nueva sesión</button><p class="tiny">Datos sintéticos · USD<br>Entorno de aprendizaje</p></div>
-</aside>
-<main id="dashboard">
-<header><div><div class="eyebrow">ANÁLISIS COMERCIAL</div><h1>Rentabilidad <span>en foco.</span></h1><p>Ventas, descuentos y costos. Una visión clara de tu margen bruto.</p></div><div class="status"><i></i><span id="mode-label">Demo sin IA</span></div></header>
-<section class="summary"><div><span>ALCANCE DEL INFORME</span><h2 id="scope">Oct – Dic 2026 · Todas las categorías</h2></div><span class="pill">USD · Datos ficticios</span></section>
-<section class="kpis" id="kpis"></section>
-<div class="grid">
-<section class="panel chart"><div class="panel-title"><div><h2>Margen por producto</h2><p>Beneficio bruto / venta neta</p></div><span class="pill">%</span></div><div id="bars"></div><div class="legend"><i></i> Margen bruto porcentual</div></section>
-<section class="panel waterfall"><div class="panel-title"><div><h2>De ventas a beneficio</h2><p>Composición del resultado</p></div></div><div id="bridge"></div><div class="note">No incluye impuestos ni gastos operativos.</div></section>
-</div>
-<section id="assistant" class="panel assistant"><div class="panel-title"><div><h2>✳ &nbsp; Tu analista comercial</h2><p>Consultá los datos o simulá un escenario.</p></div><span class="pill" id="session-label">Sesión local</span></div>
-<div class="suggestions"><button data-q="Generame un informe de rentabilidad de todos los meses">Informe general</button><button data-q="Analizá la rentabilidad de Audio en 2026-12">Audio · diciembre</button><button data-q="Simulá un descuento del 15% para el último informe">Simular 15%</button><button data-q="Exportá el último informe">Exportar informe</button></div>
-<div id="chat" aria-live="polite"><div class="bubble bot">¿Qué querés analizar hoy? Seleccioná una consulta o escribí tu propia pregunta.</div></div>
-<div id="approval" hidden></div><div id="scenario" hidden></div><button id="download" class="secondary" hidden>↓ Descargar JSON aprobado</button>
-<form id="composer"><textarea id="prompt" placeholder="¿Qué productos tienen menor margen?" rows="2" maxlength="1800" required></textarea><button type="submit" class="primary" id="send">Enviar ↗</button></form>
-</section>
-<section id="activity" class="panel activity"><div class="panel-title"><div><h2>Actividad de herramientas</h2><p>Eventos observables, no razonamiento interno.</p></div><span class="pill" id="event-count">0 eventos</span></div><ul id="events"><li>Esperando una consulta.</li></ul></section>
-<footer>Margen AI · Proyecto de aprendizaje con Strands Agents <a href="/docs">API Docs ↗</a></footer>
-</main><script type="module" src="/app.js"></script></body></html>
+  <aside class="sidebar">
+    <a class="brand" href="#dashboard">
+      <span class="mark" aria-hidden="true">M</span>
+      <span>MarginMind</span>
+    </a>
+    <nav aria-label="Secciones">
+      <a href="#dashboard" class="nav">Rentabilidad</a>
+      <a href="#assistant" class="nav">Asistente</a>
+      <a href="#activity" class="nav">Actividad</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <h2>Configuración</h2>
+      <label>Motor
+        <select id="mode"><option value="demo">Demo · sin IA</option><option value="live">Gemini · Strands</option></select>
+      </label>
+      <label>Contexto
+        <select id="context"><option>auto</option><option>drop</option><option>summarize</option></select>
+      </label>
+      <button id="reset" class="secondary">Nueva sesión</button>
+    </div>
+  </aside>
+
+  <main id="dashboard">
+    <header>
+      <div>
+        <h1>Rentabilidad comercial</h1>
+        <p>Ventas, descuentos y costos por categoría y producto.</p>
+      </div>
+      <div class="status" id="mode-label">Demo sin IA</div>
+    </header>
+
+    <section class="summary" aria-labelledby="scope">
+      <div>
+        <div class="summary-label">Alcance del informe</div>
+        <h2 id="scope">Oct – Dic 2026 · Todas las categorías</h2>
+      </div>
+      <span class="meta">USD · Datos ficticios</span>
+    </section>
+    <section class="kpis" id="kpis" aria-label="Indicadores de rentabilidad"></section>
+    <div class="grid">
+      <section class="panel">
+        <div class="panel-title">
+          <div><h2>Margen por producto</h2><p>Beneficio bruto sobre ventas netas</p></div>
+          <span class="meta">%</span>
+        </div>
+        <div id="bars"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-title">
+          <div><h2>De ventas a beneficio</h2><p>Importes en USD</p></div>
+        </div>
+        <div id="bridge"></div>
+        <p class="note">No incluye impuestos ni gastos operativos.</p>
+      </section>
+    </div>
+
+    <section id="assistant" class="panel">
+      <div class="panel-title">
+        <div><h2>Asistente de análisis</h2><p>Consultá los datos o simulá un descuento.</p></div>
+        <span class="meta" id="session-label">Sesión local</span>
+      </div>
+      <div class="suggestions" aria-label="Consultas rápidas">
+        <button data-q="Generame un informe de rentabilidad de todos los meses">Informe general</button>
+        <button data-q="Analizá la rentabilidad de Audio en 2026-12">Audio · diciembre</button>
+        <button data-q="Simulá un descuento del 15% para el último informe">Simular 15%</button>
+        <button data-q="Exportá el último informe">Exportar informe</button>
+      </div>
+      <div id="chat" aria-live="polite"><div class="bubble bot">¿Qué querés analizar hoy?</div></div>
+      <div id="approval" hidden></div>
+      <div id="scenario" hidden></div>
+      <button id="download" class="secondary" hidden>Descargar JSON aprobado</button>
+      <form id="composer">
+        <textarea id="prompt" aria-label="Tu consulta" placeholder="¿Qué productos tienen menor margen?" rows="2" maxlength="1800" required></textarea>
+        <button type="submit" class="primary" id="send">Enviar</button>
+      </form>
+    </section>
+
+    <section id="activity" class="panel activity">
+      <div class="panel-title">
+        <div><h2>Actividad de herramientas</h2><p>Registro de eventos de la sesión.</p></div>
+        <span class="meta" id="event-count">0 eventos</span>
+      </div>
+      <ul id="events"><li>Esperando una consulta.</li></ul>
+    </section>
+    <footer><span>MarginMind · Proyecto de aprendizaje con Strands Agents</span><a href="/docs">Documentación de la API ↗</a></footer>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
