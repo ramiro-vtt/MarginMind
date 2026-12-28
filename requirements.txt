@@ -1,0 +1,8 @@
+strands-agents[gemini]==1.71.0
+strands-agents-evals==1.14.0
+mcp>=1.23,<2.4
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+python-dotenv>=1,<2
+pytest>=8,<10
+httpx>=0.28,<1
